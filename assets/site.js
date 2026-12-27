@@ -1,3 +1,25 @@
+const favicon = document.querySelector('link[rel="icon"]');
+if (favicon) {
+  const avatar = new Image();
+  avatar.crossOrigin = "anonymous";
+  avatar.addEventListener("load", () => {
+    const size = 64;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const context = canvas.getContext("2d");
+    if (!context?.roundRect) return;
+
+    const crop = Math.min(avatar.naturalWidth, avatar.naturalHeight);
+    const left = (avatar.naturalWidth - crop) / 2;
+    const top = (avatar.naturalHeight - crop) / 2;
+    context.roundRect(0, 0, size, size, 16);
+    context.clip();
+    context.drawImage(avatar, left, top, crop, crop, 0, 0, size, size);
+    favicon.href = canvas.toDataURL("image/png");
+  }, { once: true });
+  avatar.src = favicon.href;
+}
+
 const input = document.getElementById("search-input");
 const archive = document.getElementById("archive");
 
