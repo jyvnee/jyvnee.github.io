@@ -7,7 +7,8 @@ layout: base
     <h1>{{ page.title | escape }}</h1>
     <div class="post-meta">
       {% for category in page.categories %}
-        <a href="{{ '/' | relative_url }}?category={{ category | url_encode }}">{{ category | escape }}</a>
+        {% assign path = page.categories | slice: 0, forloop.index | jsonify %}
+        <a href="{{ '/' | relative_url }}?category={{ category | url_encode }}&amp;path={{ path | url_encode }}">{{ category | escape }}</a>
       {% endfor %}
       <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y.%m.%d" }}</time>
     </div>

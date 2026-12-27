@@ -26,6 +26,11 @@ const archive = document.getElementById("archive");
 if (archive) {
   const params = new URLSearchParams(location.search);
   const category = params.get("category");
+  const filters = [...archive.querySelectorAll(".filters a")];
+  const selectedCategory = filters.find((link) =>
+    link.dataset.category === category && link.dataset.categoryPath === params.get("path")
+  );
+  const categoryPath = selectedCategory ? JSON.parse(selectedCategory.dataset.categoryPath) : null;
   const tag = params.get("tag");
   const heading = document.getElementById("archive-title");
   const count = document.getElementById("post-count");
@@ -41,9 +46,9 @@ if (archive) {
   let latest = 0;
 
   input.value = params.get("q") ?? "";
-  for (const link of archive.querySelectorAll(".filters a")) {
+  for (const link of filters) {
     const active = category
-      ? link.dataset.category === category
+      ? (selectedCategory ? link === selectedCategory : link.dataset.category === category)
       : tag
         ? link.dataset.tag === tag
         : "all" in link.dataset;
@@ -71,7 +76,10 @@ if (archive) {
     let matches = 0;
     for (const {row, title, categories, tags} of posts) {
       const haystack = fold([title, ...categories, ...tags, bodies?.get(row.dataset.url) ?? ""].join(" "));
-      const visible = (!category || categories.includes(category))
+      const matchesCategory = categoryPath
+        ? categoryPath.every((name, level) => categories[level] === name)
+        : !category || categories.includes(category);
+      const visible = matchesCategory
         && (!tag || tags.includes(tag))
         && words.every((word) => haystack.includes(word));
       row.hidden = !visible;

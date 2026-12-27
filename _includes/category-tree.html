@@ -1,0 +1,18 @@
+{% assign groups = include.posts | group_by_exp: "entry", "entry.categories[include.depth]" %}
+{% for group in groups %}
+  {% unless group.name and group.name != "" %}{% continue %}{% endunless %}
+  {% assign path = include.path | push: group.name | jsonify %}
+  <li>
+    <a href="{{ '/' | relative_url }}?category={{ group.name | url_encode }}&amp;path={{ path | url_encode }}" data-category="{{ group.name | escape }}" data-category-path="{{ path | escape }}">
+      {{ group.name | escape }} <span>{{ group.items.size }}</span>
+    </a>
+    {% assign next_depth = include.depth | plus: 1 %}
+    {% assign children = group.items | where_exp: "entry", "entry.categories.size > next_depth" %}
+    {% if children.size > 0 %}
+      <ul class="category-children">
+        {% assign child_path = include.path | push: group.name %}
+        {% include category-tree.html posts=children depth=next_depth path=child_path %}
+      </ul>
+    {% endif %}
+  </li>
+{% endfor %}

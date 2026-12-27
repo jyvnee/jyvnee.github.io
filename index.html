@@ -32,9 +32,8 @@ layout: base
       <h2 id="categories-title">카테고리</h2>
       <ul class="category-list">
         <li><a href="{{ '/' | relative_url }}" data-all aria-current="true">전체 글 <span>{{ site.posts.size }}</span></a></li>
-        {% for category in site.categories %}
-          <li><a href="{{ '/' | relative_url }}?category={{ category[0] | url_encode }}" data-category="{{ category[0] | escape }}">{{ category[0] | escape }} <span>{{ category[1].size }}</span></a></li>
-        {% endfor %}
+        {% assign root_path = "" | split: "/" %}
+        {% include category-tree.html posts=site.posts depth=0 path=root_path %}
       </ul>
     </nav>
     {% if site.tags.size > 0 %}
