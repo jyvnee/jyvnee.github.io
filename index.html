@@ -1,0 +1,51 @@
+---
+layout: base
+---
+<div class="archive-grid" id="archive" data-search-index="{{ '/search.json' | relative_url }}">
+  <section class="archive" aria-labelledby="archive-title">
+    <header class="archive-heading">
+      <h1 id="archive-title">전체 글</h1>
+      <span id="post-count" aria-live="polite" aria-label="글 {{ site.posts.size }}개">{{ site.posts.size }}</span>
+    </header>
+    <ul class="post-list">
+      {% for post in site.posts %}
+        {% assign post_url = post.url | relative_url %}
+        <li data-url="{{ post_url | escape }}" data-categories="{{ post.categories | jsonify | escape }}" data-tags="{{ post.tags | jsonify | escape }}">
+          <article>
+            <h2><a href="{{ post_url }}">{{ post.title | escape }}</a></h2>
+            {% assign summary = post.description | default: post.excerpt | strip_html | normalize_whitespace %}
+            {% if summary != "" %}<p class="excerpt">{{ summary | truncate: 180 | escape_once }}</p>{% endif %}
+            <div class="post-meta">
+              {% if post.categories.size > 0 %}
+                <span>{{ post.categories | join: " / " | escape }}</span>
+              {% endif %}
+              <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
+            </div>
+          </article>
+        </li>
+      {% endfor %}
+    </ul>
+    <p id="post-status"{% if site.posts.size > 0 %} hidden{% endif %}>아직 발행된 글이 없습니다.</p>
+  </section>
+  <aside class="filters" aria-label="글 분류">
+    <nav aria-labelledby="categories-title">
+      <h2 id="categories-title">카테고리</h2>
+      <ul class="category-list">
+        <li><a href="{{ '/' | relative_url }}" data-all aria-current="true">전체 글 <span>{{ site.posts.size }}</span></a></li>
+        {% for category in site.categories %}
+          <li><a href="{{ '/' | relative_url }}?category={{ category[0] | url_encode }}" data-category="{{ category[0] | escape }}">{{ category[0] | escape }} <span>{{ category[1].size }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    {% if site.tags.size > 0 %}
+      <nav aria-labelledby="tags-title">
+        <h2 id="tags-title">태그</h2>
+        <ul class="tags">
+          {% for tag in site.tags %}
+            <li><a href="{{ '/' | relative_url }}?tag={{ tag[0] | url_encode }}" data-tag="{{ tag[0] | escape }}">{{ tag[0] | escape }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+  </aside>
+</div>

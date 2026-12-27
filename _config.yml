@@ -1,0 +1,12 @@
+title: jyvnee
+lang: ko
+timezone: Asia/Seoul
+url: https://jyvnee.github.io
+permalink: /posts/:title/
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
