@@ -147,3 +147,43 @@ if (contents) {
   contents.querySelector("details").open = window.matchMedia("(min-width: 56rem)").matches;
   contents.hidden = !list.children.length;
 }
+
+const codeSamples = document.querySelectorAll(".prose pre > code");
+if (codeSamples.length && navigator.clipboard?.writeText) {
+  const announcement = document.createElement("span");
+  announcement.className = "visually-hidden";
+  announcement.setAttribute("role", "status");
+  document.querySelector(".prose").append(announcement);
+
+  for (const code of codeSamples) {
+    const pre = code.parentElement;
+    const block = document.createElement("div");
+    block.className = "copyable-code";
+    const button = document.createElement("button");
+    button.className = "copy-code";
+    button.type = "button";
+    button.title = "코드 복사";
+    button.setAttribute("aria-label", "코드 복사");
+    const icon = document.createElement("span");
+    icon.className = "copy-code-icon";
+    icon.setAttribute("aria-hidden", "true");
+    button.append(icon);
+    pre.before(block);
+    block.append(button, pre);
+
+    let resetIcon;
+    button.addEventListener("click", async () => {
+      clearTimeout(resetIcon);
+      announcement.textContent = "";
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        button.dataset.state = "copied";
+        announcement.textContent = "코드를 복사했습니다.";
+      } catch {
+        button.dataset.state = "failed";
+        announcement.textContent = "코드를 복사하지 못했습니다.";
+      }
+      resetIcon = setTimeout(() => { delete button.dataset.state; }, 2000);
+    });
+  }
+}
