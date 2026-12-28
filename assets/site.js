@@ -21,6 +21,16 @@ if (favicon) {
 }
 
 const input = document.getElementById("search-input");
+const clearSearch = input?.form?.querySelector(".search-clear");
+if (clearSearch) {
+  clearSearch.hidden = false;
+  clearSearch.addEventListener("click", () => {
+    input.value = "";
+    input.focus();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
 const archive = document.getElementById("archive");
 
 if (archive) {
@@ -134,5 +144,6 @@ if (contents) {
     item.append(link);
     list.append(item);
   }
+  contents.querySelector("details").open = window.matchMedia("(min-width: 56rem)").matches;
   contents.hidden = !list.children.length;
 }
